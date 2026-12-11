@@ -59,6 +59,20 @@
   .dots{display:flex;gap:6px;align-items:center}
   .dots i{width:8px;height:8px;border-radius:50%;background:#c9ccd1;transition:all .2s}
   .dots i.on{background:var(--ink);width:22px;border-radius:4px}
+  .lead{margin-top:34px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:30px;display:grid;grid-template-columns:1fr 1.4fr;gap:30px;align-items:center}
+  .lead h2{font-size:24px;font-weight:600;line-height:1.2}
+  .lead p{color:var(--muted);font-size:14px;margin-top:8px;line-height:1.5}
+  .lead form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .lead input{font-family:inherit;font-size:14px;padding:13px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg);outline:none;width:100%}
+  .lead input:focus{border-color:var(--accent);background:#fff}
+  .lead .full{grid-column:1/-1}
+  .lead button{font-family:inherit;font-size:15px;font-weight:600;background:var(--accent);color:#fff;border:none;border-radius:12px;padding:14px;cursor:pointer}
+  .lead button:disabled{opacity:.6;cursor:default}
+  .lead .consent{display:flex;gap:10px;align-items:flex-start;font-size:12px;color:var(--muted);line-height:1.5;cursor:pointer}
+  .lead .consent input{width:18px;height:18px;flex:none;margin-top:1px;accent-color:var(--accent);padding:0}
+  .lead .msg{grid-column:1/-1;font-size:14px;display:none}
+  .lead .msg.ok{display:block;color:#1c7c4a}.lead .msg.err{display:block;color:var(--accent)}
+  @media (max-width:760px){.lead{grid-template-columns:1fr;padding:22px;gap:18px}.lead form{grid-template-columns:1fr}}
   footer{text-align:center;color:var(--muted);font-size:12px;padding:6px 0 26px}
   @media (max-width:640px){
     header,main{padding-left:16px;padding-right:16px}
@@ -108,6 +122,22 @@
     </div>
     <div class="dots" id="dots"></div>
   </div>
+  <section class="lead" id="contacto">
+    <div>
+      <h2>Tem interesse nesta viatura?</h2>
+      <p>Deixe os seus dados e a ZS Camilo entra em contacto consigo para esclarecer todas as dúvidas.</p>
+    </div>
+    <form id="leadForm" action="https://formspree.io/f/xeakazab" method="POST">
+      <input type="hidden" name="viatura" value="Opel Corsa · 27 352 km">
+      <input type="hidden" name="_subject" value="Novo contacto: Opel Corsa">
+      <input class="full" type="text" name="nome" placeholder="Nome" required autocomplete="name">
+      <input type="tel" name="telefone" placeholder="Número de telemóvel" required autocomplete="tel" pattern="[0-9 +]{9,15}">
+      <input type="email" name="email" placeholder="Email" required autocomplete="email">
+      <label class="full consent"><input type="checkbox" name="consentimento" value="Sim, autorizo" required><span>Autorizo a ZS Camilo a guardar e usar os meus dados (nome, telemóvel e email) apenas para me contactar sobre esta viatura. Posso pedir a qualquer momento que os meus dados sejam apagados.</span></label>
+      <button class="full" type="submit">Quero ser contactado</button>
+      <div class="msg" id="leadMsg"></div>
+    </form>
+  </section>
 </main>
 <footer>ZS Camilo · Vila Real · zscamilo.pt</footer>
 
@@ -268,6 +298,18 @@ stage.addEventListener('pointerleave',()=>{tx=0;ty=0});
 (function par(){ px+=(tx-px)*0.06; py+=(ty-py)*0.06; if(mode==='ext'&&!ext.layer.classList.contains('extzoom')) ext.layer.style.transform=`scale(1.02) translate(${-px*0.8}%,${-py*0.6}%)`; requestAnimationFrame(par); })();
 
 resetView(0); renderExt();
+/* formulário */
+const lf=document.getElementById('leadForm'), lm=document.getElementById('leadMsg');
+lf.addEventListener('submit',async e=>{
+  e.preventDefault(); const b=lf.querySelector('button'); b.disabled=true; b.textContent='A enviar...'; lm.className='msg';
+  try{
+    const r=await fetch(lf.action,{method:'POST',body:new FormData(lf),headers:{Accept:'application/json'}});
+    if(!r.ok) throw 0;
+    lf.querySelectorAll('input:not([type=hidden]):not([type=checkbox])').forEach(i=>i.value=''); lf.querySelector('input[type=checkbox]').checked=false;
+    lm.textContent='Obrigado! A ZS Camilo vai entrar em contacto consigo muito em breve.'; lm.className='msg ok'; b.textContent='Enviado';
+  }catch(_){ lm.textContent='Não foi possível enviar. Tente novamente daqui a pouco.'; lm.className='msg err'; b.disabled=false; b.textContent='Quero ser contactado'; }
+});
+
 </script>
 </body>
 </html>
